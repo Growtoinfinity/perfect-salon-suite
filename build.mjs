@@ -107,7 +107,7 @@ for (const [p, h] of Object.entries(out)) {
   for (const need of ['href="/privacy-policy/"', 'href="/terms-and-conditions/"', F.LEGAL_NAME, ADDR, F.EMAIL, F.PHONE])
     must(h.includes(need), `${p}: missing "${need}"`);
   // every root-relative src/href/srcset target must exist in dist/
-  for (const m of h.matchAll(/(?:src|href)="(\/[^"#?]*)"/g)) {
+  for (const m of h.matchAll(/(?:src|href)=["'](\/[^"'#?]*)(?:\?[^"'#]*)?["']/g)) {
     const f = path.join('dist', m[1].endsWith('/') ? m[1] + 'index.html' : m[1]);
     must(fs.existsSync(f), `${p}: broken link/asset ${m[1]}`);
   }
