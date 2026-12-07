@@ -27,7 +27,7 @@ Change a fact in `facts.json`, run `node build.mjs`, commit, push.
 - Address: **3399 NW 72ND AVE STE 201, MIAMI, FL 33122**
 - Email: **perfectsalonsuitescpc@gmail.com**
 - The EIN and the person named on line 2 of the letter are not on the website.
-- Footer line on every page: "The Perfect Salon Suites is a brand of PERFECT SALON SUITES MIAMI LLC" + address + email.
+- Footer on every page: one "Address" box with the address above (the only address in the footer), plus a line "The Perfect Salon Suites is a brand of PERFECT SALON SUITES MIAMI LLC" + email.
 
 ## Changes from the live site
 
@@ -37,7 +37,8 @@ Rules from the owner: no phone number anywhere, no Contact page, no call-to-acti
 - **No Contact page; no call-to-action buttons** (4 "Book a Tour/Visit" on Home, 2 "Make an Appointment" on About; Calendly is no longer linked); the "Book a tour today..." heading is removed.
 - **No newsletter** in any footer, so the site has no forms.
 - **Logo:** now links to the homepage everywhere (on the live site the inner-page header logo and every footer logo were not linked).
-- **Footer:** copyright and legal line use the CP-575 name; address and email added.
+- **Footer:** copyright and legal line use the CP-575 name, and the email is added. The footer shows **one address only**, the CP-575 one: the first "Address" box was rewritten to it and the second (live site: the two suite locations, Doral and Flagler St) was removed.
+- **Terms and Privacy spacing:** added space under the header (58px on desktop, 40px on phones) and above the footer (84px / 62px), and on phones the page title now lines up with the text below it (the theme indented it an extra 10px). Rules are in `src/overrides.css` under `.policy-page`.
 - **Privacy Policy:** the default WordPress placeholder was replaced with a real policy (includes the required non-sharing clause and describes the chat widget).
 - **Terms and Conditions:** SMS section added at the top (`#sms`); the original terms are kept; "affiliates" reworded to "related parties"; the old company name, address and Gmail address replaced with the details above.
 - **Phone/tablet menu fixed** (`src/overrides.css`, applies at 1024px and below only; desktop is identical to the live site). On the original site the dropdown sat 20px too far left and stopped 20px short of the right edge (on tablets it also overlapped the header), and below about 306px the menu button wrapped under the logo. Now the dropdown is exactly full width directly under the header, the header stays on one row, and the logo, menu button and menu text share one 10px side gutter.
@@ -60,6 +61,6 @@ Checked in a browser on all four pages from 260px up to 1920px: no sideways scro
 - **Brand vs legal name:** the site brand is "The Perfect Salon Suites" but the legal name is "PERFECT SALON SUITES MIAMI LLC". The guideline requires the DBA to be declared in the Brand and Campaign ("We are doing DBA as ...").
 - **Line 2 of the CP-575 ("KEMYANA YOUNG MBR")** is a person's name line. The guideline says to combine every line above the address for the Brand name; check this with GHL when registering the Brand. The website uses the first line only.
 - **"What Miami's mayor has said about us"** (home): a YouTube video plus CBS 4, NBC News, Telemundo 51 and WPLG logos. Logos work like "as seen on" marks and need permission (rejection risk 30959/30962).
-- **Footer shows both suite addresses** (as on the live site) in addition to the registered address above.
+- **The home page still shows the two suite locations** in its two Google Maps ("Two Amazing Locations", as on the live site). They are not in the footer; remove them if you want only the registered address visible anywhere.
 - **Console message:** `this.$element.sticky is not a function`. The live site shows the same one; it comes from the original Elementor setup and does not affect the page.
 - Privacy Policy and Terms were drafted from the guideline's wording and your old Terms; have a lawyer review them.

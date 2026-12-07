@@ -54,6 +54,9 @@ const BUTTONS_EXPECTED = { '/': 4, '/about-us/': 2 };
 const NEWSLETTER = ['f8b470f', '0d81697', '357d2e9', 'c760b7c'];
 const FOOTER_CALL_US = '427e22d'; // footer "CALL US <phone>" icon box
 const HOME_CTA_ROW = '57e0f9b'; // home: "BOOK A TOUR TODAY..." heading + "YOU CAN CALL US... <phone>" block
+const FOOTER_ADDRESS_KEEP = '8df25a2'; // footer "ADDRESS" box #1 (live site: the Doral suite) -> rewritten to the registered address
+const FOOTER_ADDRESS_DROP = '555f9a9'; // footer "ADDRESS" box #2 (live site: the Flagler suite) -> removed: the footer shows one address only
+const LIVE_FOOTER_ADDRESS_1 = '1455 NW 107TH AVE, DORAL, FL 33172';
 const LOGO_LABEL = `${F.BRAND} home`;
 
 for (const [p, file] of Object.entries(PAGES)) {
@@ -87,9 +90,18 @@ for (const [p, file] of Object.entries(PAGES)) {
     h = h.slice(0, m.index) + seg2 + h.slice(end);
   }
   h = h.replace(/<a href="\/">(\s*<img )/g, `<a href="/" aria-label="${LOGO_LABEL}">$1`);
-  // --- footer: legal name (CP-575), brand relationship, registered address, email on every page ---
+  // --- footer shows ONE address only: the registered one from the CP-575 (first ADDRESS box rewritten, second removed) ---
+  h = drop(p, h, byId(FOOTER_ADDRESS_DROP), 1, 'second footer address box');
+  {
+    const m = byId(FOOTER_ADDRESS_KEEP).exec(h);
+    if (!m) throw new Error(`${p}: footer address box not found`);
+    const end = endOf(h, m.index), seg = h.slice(m.index, end), seg2 = seg.replace(LIVE_FOOTER_ADDRESS_1, ADDR);
+    if (seg2 === seg) throw new Error(`${p}: footer address text not found`);
+    h = h.slice(0, m.index) + seg2 + h.slice(end);
+  }
+  // --- footer: legal name (CP-575), brand relationship and email on every page (the address is in the ADDRESS box above) ---
   h = sub(p, h, /(©|&copy;) 2024 THE PERFECT SALON SUITES\. ALL RIGHTS RESERVED\s*<\/h2>/,
-    `© 2024 ${F.LEGAL_NAME}. ALL RIGHTS RESERVED<span style="display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.5;text-transform:none;overflow-wrap:anywhere">${F.BRAND} is a brand of ${F.LEGAL_NAME} &middot; ${ADDR} &middot; <a href="mailto:${F.EMAIL}" style="color:inherit">${F.EMAIL}</a></span></h2>`);
+    `© 2024 ${F.LEGAL_NAME}. ALL RIGHTS RESERVED<span style="display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.5;text-transform:none;overflow-wrap:anywhere">${F.BRAND} is a brand of ${F.LEGAL_NAME} &middot; <a href="mailto:${F.EMAIL}" style="color:inherit">${F.EMAIL}</a></span></h2>`);
 
   if (p === '/terms-and-conditions/') {
     h = sub(p, h, '<div class="page-content">', '<div class="page-content">\n' + fill(read('src/terms-sms.body.html')));
@@ -102,8 +114,8 @@ for (const [p, file] of Object.entries(PAGES)) {
   if (p === '/privacy-policy/')
     h = sub(p, h, /<div class="page-content">[\s\S]*?(?=\s*<\/div>\s*<\/main>)/, '<div class="page-content">\n' + fill(read('src/privacy-policy.body.html')));
 
-  // long URLs / emails in the policy text must wrap on narrow phones instead of widening the page
-  if (p === '/terms-and-conditions/' || p === '/privacy-policy/') h = sub(p, h, '</head>', '<style>.page-content{overflow-wrap:anywhere}</style>\n</head>');
+  // Terms/Privacy: tag <main> so overrides.css can give these pages top/bottom spacing and wrap long URLs/emails on phones
+  if (p === '/terms-and-conditions/' || p === '/privacy-policy/') h = sub(p, h, '<main id="content" class="site-main', '<main id="content" class="policy-page site-main');
   // phone/tablet header fixes: last stylesheet in <head> so it wins over Elementor's CSS
   h = sub(p, h, '</head>', '<link rel="stylesheet" href="/overrides.css">\n</head>');
 
@@ -135,6 +147,11 @@ for (const [p, h] of Object.entries(out)) {
   must(!/e-fas-(?:phone|map-marker-alt)/.test(h), `${p}: header phone/map icon remains`);
   for (const need of ['href="/privacy-policy/"', 'href="/terms-and-conditions/"', 'href="/overrides.css"', F.LEGAL_NAME, ADDR, F.EMAIL, `${F.BRAND} is a brand of ${F.LEGAL_NAME}`])
     must(h.includes(need), `${p}: missing "${need}"`);
+  // the footer shows exactly one address: the CP-575 one
+  const ftr = h.slice(h.indexOf('elementor-location-footer'));
+  must(ftr.length < h.length, `${p}: footer not found`);
+  must((ftr.match(/>\s*ADDRESS\s*</g) || []).length === 1 && ftr.split(ADDR).length === 2, `${p}: footer must show exactly one address (${ADDR})`);
+  must(!/1455 NW 107|7795 W FLAGLER|DORAL/i.test(ftr), `${p}: a suite-location address is still in the footer`);
   // every logo image sits inside a link to the homepage
   const logos = (h.match(/<img[^>]*(?:Mask-group-24\.webp|Untitled-design-90\.png)[^>]*>/g) || []).length;
   const linked = (h.match(/<a href="\/"[^>]*>\s*<img[^>]*(?:Mask-group-24\.webp|Untitled-design-90\.png)/g) || []).length;
@@ -153,6 +170,7 @@ must(!/\b(sell|selling|sold|buy|buying|leads?|marketing partners?)\b/i.test(priv
 const terms = body(out['/terms-and-conditions/']);
 for (const t of TERMS_VERBATIM) must(terms.includes(t), `terms: missing verbatim "${t.slice(0, 50)}..."`);
 must(terms.includes('id="sms"'), 'terms: no #sms anchor');
+for (const p of ['/terms-and-conditions/', '/privacy-policy/']) must(out[p].includes('<main id="content" class="policy-page site-main'), `${p}: policy-page class missing (top/bottom spacing)`);
 must(!/\bleads?\b/i.test(terms), 'terms: "lead" wording');
 
 if (errs.length) { console.error('CHECK FAILED:\n- ' + errs.join('\n- ')); process.exit(1); }

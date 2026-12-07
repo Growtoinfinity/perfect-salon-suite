@@ -31,3 +31,14 @@
   /* very small screens (under ~290px): a long word in a big heading or page title breaks instead of widening the page; no effect on normal phones */
   .elementor-heading-title, .entry-title { overflow-wrap: anywhere; }
 }
+
+/* Terms and Privacy pages (build.mjs adds the .policy-page class to their <main>).
+   The theme leaves only ~8px between the header and the page title and ~14px between the last line and the footer;
+   this adds breathing room. Long URLs / emails in the text wrap on phones instead of widening the page. */
+.policy-page { padding-top: 50px; padding-bottom: 70px; }
+.policy-page .page-content { overflow-wrap: anywhere; }
+/* on phones the theme pads both <main> and the title by 10px, so the title sat 10px to the right of the text below it */
+.policy-page .page-header .entry-title { padding-left: 0; padding-right: 0; }
+@media (max-width: 767px) {
+  .policy-page { padding-top: 32px; padding-bottom: 48px; }
+}
