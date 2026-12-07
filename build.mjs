@@ -11,6 +11,8 @@ fs.rmSync('dist', { recursive: true, force: true });
 fs.cpSync('site', 'dist', { recursive: true });
 // the live site redirects /favicon.ico to its 32px site icon; keep that behaviour on a static host
 fs.copyFileSync('site/wp-content/uploads/2026/09/cropped-WhatsApp-Image-2026-09-24-at-1.47.06-AM-32x32.jpg', 'dist/favicon.ico');
+// phone/tablet header fixes (see the comments inside the file); linked from every page after Elementor's own CSS
+fs.copyFileSync('src/overrides.css', 'dist/overrides.css');
 
 const PAGES = { '/': 'index.html', '/about-us/': 'about-us/index.html', '/terms-and-conditions/': 'terms-and-conditions/index.html', '/privacy-policy/': 'privacy-policy/index.html' };
 const out = {};
@@ -87,7 +89,7 @@ for (const [p, file] of Object.entries(PAGES)) {
   h = h.replace(/<a href="\/">(\s*<img )/g, `<a href="/" aria-label="${LOGO_LABEL}">$1`);
   // --- footer: legal name (CP-575), brand relationship, registered address, email on every page ---
   h = sub(p, h, /(©|&copy;) 2024 THE PERFECT SALON SUITES\. ALL RIGHTS RESERVED\s*<\/h2>/,
-    `© 2024 ${F.LEGAL_NAME}. ALL RIGHTS RESERVED<span style="display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.5;text-transform:none">${F.BRAND} is a brand of ${F.LEGAL_NAME} &middot; ${ADDR} &middot; <a href="mailto:${F.EMAIL}" style="color:inherit">${F.EMAIL}</a></span></h2>`);
+    `© 2024 ${F.LEGAL_NAME}. ALL RIGHTS RESERVED<span style="display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.5;text-transform:none;overflow-wrap:anywhere">${F.BRAND} is a brand of ${F.LEGAL_NAME} &middot; ${ADDR} &middot; <a href="mailto:${F.EMAIL}" style="color:inherit">${F.EMAIL}</a></span></h2>`);
 
   if (p === '/terms-and-conditions/') {
     h = sub(p, h, '<div class="page-content">', '<div class="page-content">\n' + fill(read('src/terms-sms.body.html')));
@@ -102,6 +104,8 @@ for (const [p, file] of Object.entries(PAGES)) {
 
   // long URLs / emails in the policy text must wrap on narrow phones instead of widening the page
   if (p === '/terms-and-conditions/' || p === '/privacy-policy/') h = sub(p, h, '</head>', '<style>.page-content{overflow-wrap:anywhere}</style>\n</head>');
+  // phone/tablet header fixes: last stylesheet in <head> so it wins over Elementor's CSS
+  h = sub(p, h, '</head>', '<link rel="stylesheet" href="/overrides.css">\n</head>');
 
   fs.writeFileSync(path.join('dist', file), h);
   out[p] = h;
@@ -129,7 +133,7 @@ for (const [p, h] of Object.entries(out)) {
   must(!/calendly|elementor-widget-button|BOOK A TOUR|MAKE AN APPOINTMENT|SUBSCRIBE TO OUR NEWSLETTER|<form\b/i.test(h), `${p}: call-to-action, newsletter or form remains`);
   must(!/tel:|477[-. ]?6252|\b305-477|CALL US/i.test(h), `${p}: phone number or phone link remains`);
   must(!/e-fas-(?:phone|map-marker-alt)/.test(h), `${p}: header phone/map icon remains`);
-  for (const need of ['href="/privacy-policy/"', 'href="/terms-and-conditions/"', F.LEGAL_NAME, ADDR, F.EMAIL, `${F.BRAND} is a brand of ${F.LEGAL_NAME}`])
+  for (const need of ['href="/privacy-policy/"', 'href="/terms-and-conditions/"', 'href="/overrides.css"', F.LEGAL_NAME, ADDR, F.EMAIL, `${F.BRAND} is a brand of ${F.LEGAL_NAME}`])
     must(h.includes(need), `${p}: missing "${need}"`);
   // every logo image sits inside a link to the homepage
   const logos = (h.match(/<img[^>]*(?:Mask-group-24\.webp|Untitled-design-90\.png)[^>]*>/g) || []).length;

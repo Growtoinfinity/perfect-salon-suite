@@ -17,7 +17,7 @@ Any other static host: run `node build.mjs` and upload the contents of `dist/` (
 | `site/` | Exact snapshot of the live site (Elementor HTML, CSS, JS, fonts, images; 3 YouTube videos and 2 Google Maps embedded as on the live site). Made by `node mirror.mjs`; re-run only if the live site changes. |
 | `build.mjs` | Takes `site/`, applies the edits below, runs the compliance checks, writes `dist/`. Fails loudly if a rule is broken. |
 | `facts.json` | Legal name, address, email and the text-message wording. Every edit reads from here. |
-| `src/` | Privacy Policy body, Terms SMS section, and `_widget.html` (chat widget slot). |
+| `src/` | Privacy Policy body, Terms SMS section, `_widget.html` (chat widget slot) and `overrides.css` (phone/tablet header fixes, see below). |
 
 Change a fact in `facts.json`, run `node build.mjs`, commit, push.
 
@@ -40,11 +40,12 @@ Rules from the owner: no phone number anywhere, no Contact page, no call-to-acti
 - **Footer:** copyright and legal line use the CP-575 name; address and email added.
 - **Privacy Policy:** the default WordPress placeholder was replaced with a real policy (includes the required non-sharing clause and describes the chat widget).
 - **Terms and Conditions:** SMS section added at the top (`#sms`); the original terms are kept; "affiliates" reworded to "related parties"; the old company name, address and Gmail address replaced with the details above.
-- WordPress-only link tags removed (feeds, API); long text on policy pages now wraps on phones.
+- **Phone/tablet menu fixed** (`src/overrides.css`, applies at 1024px and below only; desktop is identical to the live site). On the original site the dropdown sat 20px too far left and stopped 20px short of the right edge (on tablets it also overlapped the header), and below about 306px the menu button wrapped under the logo. Now the dropdown is exactly full width directly under the header, the header stays on one row, and the logo, menu button and menu text share one 10px side gutter.
+- WordPress-only link tags removed (feeds, API); long text on policy pages and the footer email now wraps on phones; on screens under about 290px a long word in a big heading breaks instead of widening the page.
 
 ## Responsiveness
 
-Checked in a browser at 320, 375, 414, 480, 600, 768, 1024, 1280, 1440 and 1920 px on all four pages: no sideways scrolling, no image, video or map wider than the screen; mobile menu opens and works.
+Checked in a browser on all four pages from 260px up to 1920px: no sideways scrolling, no image, video or map wider than the screen. The mobile menu was opened and measured at every phone and tablet width (260 to 1024px): it is exactly full width, sits directly under the header, and the header never wraps.
 
 ## Before you submit the Campaign
 

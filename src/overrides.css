@@ -1,0 +1,33 @@
+/* Phone/tablet header fixes (menu button + dropdown). Only applies at 1024px and below; desktop is untouched.
+
+   What was wrong on the original site:
+   - Elementor's "stretch" script measures the dropdown from the menu widget's 20px left padding, so the dropdown sat
+     20px too far left and stopped 20px short of the right edge (tablets: it also overlapped the header).
+   - On phones the logo block (50%) + gap (20px) + menu block (43%) is wider than 100% below ~306px, so the menu
+     button wrapped onto its own row under the logo.
+   - Uneven gutters: logo 10px from the left edge, menu button 20px from the right edge, menu text 39px / 20px in. */
+
+@media (max-width: 1024px) {
+  /* anchor the dropdown to the header itself: always full width and directly under it, whatever the script computes */
+  .elementor-location-header .elementor-widget-nav-menu,
+  .elementor-location-header .e-con-inner > .e-con:last-child { position: static !important; }
+  html body .elementor-location-header .elementor-element.elementor-widget-nav-menu .elementor-nav-menu--dropdown.elementor-nav-menu__container {
+    top: 100% !important; left: 0 !important; right: auto !important; width: 100% !important; margin-top: 0 !important;
+  }
+  /* one gutter (10px): logo left edge = menu button right edge = menu text left edge; button centred with the logo */
+  .elementor-location-header .elementor-widget-nav-menu > .elementor-widget-container { margin-top: 0 !important; padding-left: 0 !important; }
+  .elementor-location-header .e-con-inner > .e-con:last-child { padding-left: 0 !important; padding-right: 0 !important; }
+  html body .elementor-location-header .elementor-element.elementor-widget-nav-menu .elementor-nav-menu--dropdown a {
+    padding-left: 10px !important; padding-right: 10px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  /* one row, never wrapping: logo on the left, menu button on the right */
+  .elementor-location-header > .e-con > .e-con-inner { flex-wrap: nowrap !important; justify-content: space-between !important; }
+  .elementor-location-header > .e-con > .e-con-inner > .e-con { width: auto !important; }
+  .elementor-location-header > .e-con > .e-con-inner > .e-con:first-child { flex: 0 1 50% !important; }
+  .elementor-location-header > .e-con > .e-con-inner > .e-con:last-child { flex: 0 0 auto !important; }
+  /* very small screens (under ~290px): a long word in a big heading or page title breaks instead of widening the page; no effect on normal phones */
+  .elementor-heading-title, .entry-title { overflow-wrap: anywhere; }
+}
