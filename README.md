@@ -1,37 +1,64 @@
-# Perfect Salon Suites: exact copy of perfectsalonsuites.com + A2P compliance (GHL Chat Widget route)
+# The Perfect Salon Suites: copy of perfectsalonsuites.com + A2P compliance (GHL Chat Widget route)
 
-**Hosting on Vercel:** import this repo; `vercel.json` already sets the build command (`node build.mjs`) and output folder (`dist`), so every push rebuilds the site. Add `perfectsalonsuites.com` under the project's Domains and point DNS as Vercel instructs. (`dist/` is generated and not committed; for any other host, run `node build.mjs` and upload the contents of `dist/`.) Preview locally: `node serve.mjs dist`, then open http://localhost:4173.
+A static website. Nothing to install: only Node.js 18+ is needed to rebuild it.
+
+## Hosting on Vercel
+
+1. Import this repo into Vercel. `vercel.json` already sets the build command (`node build.mjs`) and output folder (`dist`); every push to `main` rebuilds the site.
+2. Add `perfectsalonsuites.com` under the project's Domains and point DNS as Vercel instructs.
+3. The site must be served over http(s) (Vercel does this). Opening `dist/index.html` by double-click will not work: pages use root-relative paths and the YouTube embeds need a web address.
+
+Any other static host: run `node build.mjs` and upload the contents of `dist/` (generated, not committed). Local preview: `node serve.mjs dist`, then open http://localhost:4173.
+
+## What is in the repo
 
 | Folder / file | What it is |
 |---|---|
-| `site/` | Exact snapshot of the live site (Elementor HTML, CSS, JS, fonts, images; the 3 YouTube videos and 2 Google Maps are embedded as on the live site). Made by `node mirror.mjs`; re-run only if the live site changes. |
-| `build.mjs` | `site/` + the A2P edits below, then compliance checks => `dist/` |
-| `facts.json` | Legal name, address, email, phone (every A2P edit reads from here) |
-| `src/` | Privacy Policy body, Terms SMS section, and `_widget.html` (chat widget slot) |
+| `site/` | Exact snapshot of the live site (Elementor HTML, CSS, JS, fonts, images; 3 YouTube videos and 2 Google Maps embedded as on the live site). Made by `node mirror.mjs`; re-run only if the live site changes. |
+| `build.mjs` | Takes `site/`, applies the edits below, runs the compliance checks, writes `dist/`. Fails loudly if a rule is broken. |
+| `facts.json` | Legal name, address, email and the text-message wording. Every edit reads from here. |
+| `src/` | Privacy Policy body, Terms SMS section, and `_widget.html` (chat widget slot). |
 
-Run `node build.mjs` after any change. Fidelity test (Dec 6, 2026, 1280px): all 93 visible blocks on the home page of `site/` match the live site's position and size, same page height. `dist/` differs only in the intended places below.
+Change a fact in `facts.json`, run `node build.mjs`, commit, push.
 
-## Changes from the live site (all A2P-driven, nothing else touched)
+## Business details used (from the IRS CP-575 letter dated 11-22-2019)
 
-- **Contact page removed** (per owner): no `/contact/`; Contact menu items removed; the header map icon now jumps to the "Two Amazing Locations" section; the sentence "or fill out our contact us form" is dropped.
-- **Footer (all pages):** one extra small line under the copyright: legal name, address, email, phone.
-- **Privacy Policy:** the WordPress placeholder text is replaced with a real policy containing the required non-sharing clause and a chat-widget description.
-- **Terms and Conditions:** SMS section added at the top (`#sms`); original terms kept; "affiliates / Affiliated Parties" reworded to "related parties"; contact block updated to the Doral address and `info@` email.
-- **No SMS call-to-action text** was added to any page (per owner).
-- **All call-to-action buttons removed** (per owner): 4 "Book a Tour/Visit" on Home, 2 "Make an Appointment" on About Us (all linked to Calendly, so no Calendly link remains).
-- **"Book a tour today for your ideal salon suite experience!" heading removed** from Home (the "You can call us for more information" phone block beside it stays).
-- **Newsletter section removed from every page's footer** (heading, intro text, email form, divider line). The site now has no forms at all; the footer logo, details, menu and social icons are unchanged.
-- WordPress feed/API link tags removed (they don't exist on a static host).
+- Legal name: **PERFECT SALON SUITES MIAMI LLC**
+- Address: **3399 NW 72ND AVE STE 201, MIAMI, FL 33122**
+- Email: **perfectsalonsuitescpc@gmail.com**
+- The EIN and the person named on line 2 of the letter are not on the website.
+- Footer line on every page: "The Perfect Salon Suites is a brand of PERFECT SALON SUITES MIAMI LLC" + address + email.
+
+## Changes from the live site
+
+Rules from the owner: no phone number anywhere, no Contact page, no call-to-action, no newsletter or forms, nothing invented.
+
+- **No phone number:** removed the header phone and map icons, the footer "Call us" block, the home "You can call us for more information" block, and the "Call or text..." sentence. No `tel:` link exists.
+- **No Contact page; no call-to-action buttons** (4 "Book a Tour/Visit" on Home, 2 "Make an Appointment" on About; Calendly is no longer linked); the "Book a tour today..." heading is removed.
+- **No newsletter** in any footer, so the site has no forms.
+- **Logo:** now links to the homepage everywhere (on the live site the inner-page header logo and every footer logo were not linked).
+- **Footer:** copyright and legal line use the CP-575 name; address and email added.
+- **Privacy Policy:** the default WordPress placeholder was replaced with a real policy (includes the required non-sharing clause and describes the chat widget).
+- **Terms and Conditions:** SMS section added at the top (`#sms`); the original terms are kept; "affiliates" reworded to "related parties"; the old company name, address and Gmail address replaced with the details above.
+- WordPress-only link tags removed (feeds, API); long text on policy pages now wraps on phones.
+
+## Responsiveness
+
+Checked in a browser at 320, 375, 414, 480, 600, 768, 1024, 1280, 1440 and 1920 px on all four pages: no sideways scrolling, no image, video or map wider than the screen; mobile menu opens and works.
 
 ## Before you submit the Campaign
 
-1. Confirm `facts.json` against the IRS CP-575/147C letter and Brand registration. Address confirmed by owner: 1455 NW 107th Ave, Doral, FL 33172. "The Perfect Salon Suites, LLC" came from the old Terms page; check it matches the IRS letter exactly. `info@perfectsalonsuites.com` must be a real mailbox and the Brand email.
-2. Later (widget step): Trust Center > Campaign registration > Chat Widget Setup > Mixed > website URL `https://perfectsalonsuites.com/` > Copy code. Paste it, unchanged, over `src/_widget.html`, then `node build.mjs`. It is injected on the **home page only**, which is the submitted URL; the pages that carry it must have no other SMS opt-in.
-3. When the widget is live, compare its wording with `DISCLOSURE_INFO` / `DISCLOSURE_PROMO` in `facts.json` (quoted in the Terms) and fix any difference. Check Send works with both boxes unchecked.
-4. Tick the Website Compliance Checklist only for what is true, then Review Application.
+1. In `facts.json`, `DISCLOSURE_INFO` and `DISCLOSURE_PROMO` are example wording from the A2P guideline. When the chat widget exists, replace them with the widget's exact text (the Terms quote it). Message types and frequency in the Terms (`src/terms-sms.body.html`) must match what GHL generates and what you really send.
+2. Chat widget (later): Trust Center > Campaign registration > Chat Widget Setup > Mixed > website URL `https://perfectsalonsuites.com/` > Copy code. Paste it, unchanged, over `src/_widget.html`, run `node build.mjs`, push. It goes on the **home page only**.
+3. Tick the Website Compliance Checklist only for what is true, then Review Application.
 
-## Known risks (kept because the owner asked for an exact copy)
+## Points to decide (flagged against the A2P guideline)
 
-- **"What Miami's mayor has said about us"** is still on the home page: a YouTube video ("Miami Dade Mayor Daniella Levine Cava Recognizes Perfect Salon Suites") plus CBS 4, NBC News, Telemundo 51 and WPLG logos. The video is verifiable; the TV-station logos work like "as seen on" marks, and guideline section 2 says every such mark must be true and used with permission (rejection risk 30959/30962). Remove the logos if you can't back them up.
-- **Footer shows both suite addresses** (as on the live site); the legal line names the Doral address as the business address.
-- There is no Contact page; the footer, home map section and Terms/Privacy carry the contact details.
+- **Gmail address:** the guideline says a Standard Brand's email must be on your own domain; a Gmail address can be rejected (30971/30881).
+- **No phone number:** GHL's Website Compliance Checklist asks you to confirm the phone number used for the Brand is on the website, and the guideline wants a HELP phone or email. The Terms opt-out clause uses email only.
+- **Brand vs legal name:** the site brand is "The Perfect Salon Suites" but the legal name is "PERFECT SALON SUITES MIAMI LLC". The guideline requires the DBA to be declared in the Brand and Campaign ("We are doing DBA as ...").
+- **Line 2 of the CP-575 ("KEMYANA YOUNG MBR")** is a person's name line. The guideline says to combine every line above the address for the Brand name; check this with GHL when registering the Brand. The website uses the first line only.
+- **"What Miami's mayor has said about us"** (home): a YouTube video plus CBS 4, NBC News, Telemundo 51 and WPLG logos. Logos work like "as seen on" marks and need permission (rejection risk 30959/30962).
+- **Footer shows both suite addresses** (as on the live site) in addition to the registered address above.
+- **Console message:** `this.$element.sticky is not a function`. The live site shows the same one; it comes from the original Elementor setup and does not affect the page.
+- Privacy Policy and Terms were drafted from the guideline's wording and your old Terms; have a lawyer review them.

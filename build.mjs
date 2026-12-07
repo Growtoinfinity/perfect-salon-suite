@@ -15,76 +15,99 @@ fs.copyFileSync('site/wp-content/uploads/2026/09/cropped-WhatsApp-Image-2026-09-
 const PAGES = { '/': 'index.html', '/about-us/': 'about-us/index.html', '/terms-and-conditions/': 'terms-and-conditions/index.html', '/privacy-policy/': 'privacy-policy/index.html' };
 const out = {};
 
-// remove every Elementor button widget (the "Book a tour / Make an appointment" call-to-action buttons); returns [html, count]
-const BUTTON = /<div class="elementor-element elementor-element-\w+[^"]*elementor-widget-button"/;
+// ---- helpers: remove / edit Elementor elements (balanced <div> matching) ----
 const byId = (id) => new RegExp(`<div class="elementor-element elementor-element-${id}[ "]`);
-const dropAll = (h, re) => {
-  let n = 0, m;
-  while ((m = re.exec(h))) {
-    const tok = /<div\b|<\/div>/g; tok.lastIndex = m.index;
-    let depth = 0, t;
-    while ((t = tok.exec(h))) {
-      depth += t[0] === '</div>' ? -1 : 1;
-      if (!depth) { h = h.slice(0, m.index) + h.slice(tok.lastIndex); n++; break; }
-    }
-    if (depth) throw new Error('unbalanced <div> while removing an element');
+const endOf = (h, i) => {
+  const tok = /<div\b|<\/div>/g; tok.lastIndex = i;
+  let depth = 0, t;
+  while ((t = tok.exec(h))) { depth += t[0] === '</div>' ? -1 : 1; if (!depth) return tok.lastIndex; }
+  throw new Error('unbalanced <div>');
+};
+// remove every element whose opening tag matches re (and whose markup passes test); returns [html, count]
+const dropAll = (h, re, test = () => true) => {
+  const g = new RegExp(re.source, 'g');
+  let n = 0, from = 0, m;
+  while ((g.lastIndex = from, m = g.exec(h))) {
+    const end = endOf(h, m.index);
+    if (test(h.slice(m.index, end))) { h = h.slice(0, m.index) + h.slice(end); n++; from = m.index; } else from = m.index + 1;
   }
   return [h, n];
 };
-// Elementor ids: newsletter = heading, intro text, email form container, divider line (same on every page's footer);
-// home only: a63f3bc = the "BOOK A TOUR TODAY..." heading (the phone block beside it stays)
-const NEWSLETTER = ['f8b470f', '0d81697', '357d2e9', 'c760b7c'];
-const drop = (page, h, re, expected, what) => {
-  const [out, n] = dropAll(h, re);
+const drop = (page, h, re, expected, what, test) => {
+  const [o, n] = dropAll(h, re, test);
   if (n !== expected) throw new Error(`${page}: removed ${n} ${what}, expected ${expected}`);
-  return out;
+  return o;
 };
-const BUTTONS_EXPECTED = { '/': 4, '/about-us/': 2 };
-
-// replace that must hit at least once, so a changed mirror can't silently skip an A2P edit
+// replace that must hit at least once, so a changed mirror can't silently skip an edit
 const sub = (page, html, re, to) => {
-  if (!(typeof re === 'string' ? html.includes(re) : re.test(html))) throw new Error(`${page}: patch did not match ${re}`);
-  return html.replace(re, to);
+  if (!(typeof re === 'string' ? html.includes(re) : new RegExp(re.source, re.flags.replace('g', '')).test(html))) throw new Error(`${page}: patch did not match ${re}`);
+  return typeof re === 'string' ? html.replaceAll(re, to) : html.replace(re, to);
 };
 const related = (m) => { const w = /y$/i.test(m) ? 'Related Party' : 'Related Parties'; return m === m.toUpperCase() ? w.toUpperCase() : w; };
+
+const BUTTON = /<div class="elementor-element elementor-element-\w+[^"]*elementor-widget-button"/;
+const ICON_WIDGET = /<div class="elementor-element elementor-element-\w+[^"]*elementor-widget-icon"/;
+const BUTTONS_EXPECTED = { '/': 4, '/about-us/': 2 };
+// Elementor ids (same on every page's footer): newsletter = heading, intro text, email form container, divider line
+const NEWSLETTER = ['f8b470f', '0d81697', '357d2e9', 'c760b7c'];
+const FOOTER_CALL_US = '427e22d'; // footer "CALL US <phone>" icon box
+const HOME_CTA_ROW = '57e0f9b'; // home: "BOOK A TOUR TODAY..." heading + "YOU CAN CALL US... <phone>" block
+const LOGO_LABEL = `${F.BRAND} home`;
 
 for (const [p, file] of Object.entries(PAGES)) {
   let h = read(path.join('dist', file));
 
-  // --- no Contact page: drop its menu items, send the header map icon to the Locations section ---
+  // --- no Contact page: drop its menu items (and any leftover link to it) ---
   h = sub(p, h, /<li[^>]*>\s*<a [^>]*href="\/contact\/"[^>]*>Contact<\/a>\s*<\/li>/g, '');
-  h = (p === '/' ? sub(p, h, 'href="/contact/"', 'href="/#location"') : h).replace(/href="\/contact\/"/g, 'href="/#location"');
+  h = h.replaceAll('href="/contact/"', 'href="/"');
   h = h.replaceAll('href="https://perfectsalonsuites.com"', 'href="/"');
   // --- WordPress endpoints that do not exist on a static host ---
   h = h.replace(/<link [^>]*rel=['"](?:alternate|https:\/\/api\.w\.org\/|EditURI|shortlink)['"][^>]*>\s*/g, '').replace(/<meta name="generator"[^>]*>\s*/g, '');
-  // --- no call-to-action buttons ---
+  // --- no call-to-action buttons, no newsletter ---
   h = drop(p, h, BUTTON, BUTTONS_EXPECTED[p] || 0, 'buttons');
-  // --- no newsletter section, no "book a tour today" heading ---
   for (const id of NEWSLETTER) h = drop(p, h, byId(id), 1, `newsletter block ${id}`);
-  if (p === '/') h = drop(p, h, byId('a63f3bc'), 1, 'call-to-action heading');
-  // --- footer: legal name, address, email, phone on every page ---
-  h = sub(p, h, /(©|&copy;) 2024 THE PERFECT SALON SUITES\. ALL RIGHTS RESERVED\s*<\/h2>/,
-    `© 2024 THE PERFECT SALON SUITES. ALL RIGHTS RESERVED<span style="display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.5;text-transform:none">${F.LEGAL_NAME} &middot; ${ADDR} &middot; <a href="mailto:${F.EMAIL}" style="color:inherit">${F.EMAIL}</a> &middot; <a href="tel:${F.PHONE_TEL}" style="color:inherit">${F.PHONE}</a></span></h2>`);
-
+  // --- no phone number anywhere: header phone + map icons, footer "CALL US", home call-us block, "Call or text" sentence ---
+  h = drop(p, h, ICON_WIDGET, 2, 'header icons', (seg) => /e-fas-(?:phone|map-marker-alt)/.test(seg));
+  h = drop(p, h, byId(FOOTER_CALL_US), 1, 'footer phone block');
   if (p === '/') {
-    h = sub(p, h, 'Call or text 305-477-6252 or fill out our contact us form.', 'Call or text 305-477-6252.');
+    h = drop(p, h, byId(HOME_CTA_ROW), 1, 'home call-to-action row');
+    h = sub(p, h, /<p><strong>Call or text 305-477-6252 or fill out our contact us form\.<\/strong><\/p>/, '');
     h = sub(p, h, '</body>', read('src/_widget.html') + '\n</body>'); // widget lives on the submitted page only (home)
   }
+  // --- logos: header (inner pages) and footer (all pages) link to the homepage; existing logo links get an accessible name ---
+  for (const id of ['c2fa1de', 'ea937aa']) {
+    const m = byId(id).exec(h);
+    if (!m) continue;
+    const end = endOf(h, m.index), seg = h.slice(m.index, end);
+    if (/<a\b/.test(seg)) continue;
+    const seg2 = seg.replace(/(<div class="elementor-widget-container">\s*)(<img [^>]*>)/, `$1<a href="/" aria-label="${LOGO_LABEL}">$2</a>`);
+    if (seg2 === seg) throw new Error(`${p}: could not link logo ${id}`);
+    h = h.slice(0, m.index) + seg2 + h.slice(end);
+  }
+  h = h.replace(/<a href="\/">(\s*<img )/g, `<a href="/" aria-label="${LOGO_LABEL}">$1`);
+  // --- footer: legal name (CP-575), brand relationship, registered address, email on every page ---
+  h = sub(p, h, /(©|&copy;) 2024 THE PERFECT SALON SUITES\. ALL RIGHTS RESERVED\s*<\/h2>/,
+    `© 2024 ${F.LEGAL_NAME}. ALL RIGHTS RESERVED<span style="display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.5;text-transform:none">${F.BRAND} is a brand of ${F.LEGAL_NAME} &middot; ${ADDR} &middot; <a href="mailto:${F.EMAIL}" style="color:inherit">${F.EMAIL}</a></span></h2>`);
+
   if (p === '/terms-and-conditions/') {
     h = sub(p, h, '<div class="page-content">', '<div class="page-content">\n' + fill(read('src/terms-sms.body.html')));
     h = sub(p, h, /affiliated part(?:y|ies)/gi, related);
     h = sub(p, h, /\baffiliates\b/g, 'related parties');
+    h = sub(p, h, 'The Perfect Salon Suites, LLC', F.LEGAL_NAME);
     h = sub(p, h, '3399 nw 72 Ave suite 201 Miami FL 33122', ADDR);
-    h = sub(p, h, 'perfectsalonsuites@gmail.com', `${F.EMAIL}</p>\n\n<p class="wp-block-paragraph">${F.PHONE}`);
+    h = sub(p, h, 'perfectsalonsuites@gmail.com', F.EMAIL);
   }
   if (p === '/privacy-policy/')
     h = sub(p, h, /<div class="page-content">[\s\S]*?(?=\s*<\/div>\s*<\/main>)/, '<div class="page-content">\n' + fill(read('src/privacy-policy.body.html')));
+
+  // long URLs / emails in the policy text must wrap on narrow phones instead of widening the page
+  if (p === '/terms-and-conditions/' || p === '/privacy-policy/') h = sub(p, h, '</head>', '<style>.page-content{overflow-wrap:anywhere}</style>\n</head>');
 
   fs.writeFileSync(path.join('dist', file), h);
   out[p] = h;
 }
 
-// ---- compliance + integrity self-check (A2P guideline) ----
+// ---- compliance + integrity self-check (A2P guideline + owner rules) ----
 const CLAUSE = 'No mobile information will be shared with third parties/affiliates for marketing/promotional purposes. Information sharing to subcontractors in support services, such as customer service, is permitted. All other use case categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.';
 const TERMS_VERBATIM = [
   'Carriers are not liable for delayed or undelivered messages.',
@@ -101,16 +124,23 @@ const body = (h) => (h.match(/<main id="content"[\s\S]*?<\/main>/) || [''])[0];
 for (const [p, h] of Object.entries(out)) {
   must(!/\{\{/.test(h), `${p}: unfilled {{token}}`);
   must(!/href="\/contact\/?"|perfectsalonsuites\.com\/contact/.test(h), `${p}: still links to /contact/`);
-  must(!/perfectsalonsuites@gmail|3399 nw 72/i.test(h), `${p}: old gmail/address still present`);
+  must(!/perfectsalonsuites@gmail|The Perfect Salon Suites, LLC/i.test(h), `${p}: old email or old company name still present`);
   must(!/affiliat/i.test(h.replace(CLAUSE, '')), `${p}: "affiliate" wording`);
   must(!/calendly|elementor-widget-button|BOOK A TOUR|MAKE AN APPOINTMENT|SUBSCRIBE TO OUR NEWSLETTER|<form\b/i.test(h), `${p}: call-to-action, newsletter or form remains`);
-  for (const need of ['href="/privacy-policy/"', 'href="/terms-and-conditions/"', F.LEGAL_NAME, ADDR, F.EMAIL, F.PHONE])
+  must(!/tel:|477[-. ]?6252|\b305-477|CALL US/i.test(h), `${p}: phone number or phone link remains`);
+  must(!/e-fas-(?:phone|map-marker-alt)/.test(h), `${p}: header phone/map icon remains`);
+  for (const need of ['href="/privacy-policy/"', 'href="/terms-and-conditions/"', F.LEGAL_NAME, ADDR, F.EMAIL, `${F.BRAND} is a brand of ${F.LEGAL_NAME}`])
     must(h.includes(need), `${p}: missing "${need}"`);
-  // every root-relative src/href/srcset target must exist in dist/
+  // every logo image sits inside a link to the homepage
+  const logos = (h.match(/<img[^>]*(?:Mask-group-24\.webp|Untitled-design-90\.png)[^>]*>/g) || []).length;
+  const linked = (h.match(/<a href="\/"[^>]*>\s*<img[^>]*(?:Mask-group-24\.webp|Untitled-design-90\.png)/g) || []).length;
+  must(logos > 0 && logos === linked, `${p}: ${logos - linked} of ${logos} logo(s) not linked to the homepage`);
+  // every root-relative src/href target must exist in dist/
   for (const m of h.matchAll(/(?:src|href)=["'](\/[^"'#?]*)(?:\?[^"'#]*)?["']/g)) {
     const f = path.join('dist', m[1].endsWith('/') ? m[1] + 'index.html' : m[1]);
     must(fs.existsSync(f), `${p}: broken link/asset ${m[1]}`);
   }
+  must(!/<(input|textarea)\b/i.test(h), `${p}: has an input field (the chat widget must be the only SMS opt-in)`);
 }
 const priv = body(out['/privacy-policy/']);
 must(priv.includes(CLAUSE), 'privacy: required non-sharing clause missing or altered');
@@ -120,7 +150,6 @@ const terms = body(out['/terms-and-conditions/']);
 for (const t of TERMS_VERBATIM) must(terms.includes(t), `terms: missing verbatim "${t.slice(0, 50)}..."`);
 must(terms.includes('id="sms"'), 'terms: no #sms anchor');
 must(!/\bleads?\b/i.test(terms), 'terms: "lead" wording');
-for (const [p, h] of Object.entries(out)) must(!/<(input|textarea)\b/i.test(h), `${p}: has an input field (the chat widget must be the only SMS opt-in)`);
 
 if (errs.length) { console.error('CHECK FAILED:\n- ' + errs.join('\n- ')); process.exit(1); }
 console.log(`OK: ${Object.keys(PAGES).length} pages built to dist/, compliance + link checks passed.`);
