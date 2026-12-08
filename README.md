@@ -31,9 +31,9 @@ Change a fact in `facts.json`, run `node build.mjs`, commit, push.
 
 ## Changes from the live site
 
-Rules from the owner: no phone number anywhere, no Contact page, no call-to-action, no newsletter or forms, nothing invented.
+Rules from the owner: one business phone number only (305-477-6252, in the footer of every page, the Privacy Policy contact section and the Terms HELP line), no Contact page, no call-to-action, no newsletter or forms, nothing invented.
 
-- **No phone number:** removed the header phone and map icons, the footer "Call us" block, the home "You can call us for more information" block, and the "Call or text..." sentence. No `tel:` link exists.
+- **Phone number:** the business phone (`PHONE` in `facts.json`) is in the footer line of every page; removed the header phone and map icons, the footer "Call us" block, the home "You can call us for more information" block, and the "Call or text..." sentence.
 - **No Contact page; no call-to-action buttons** (4 "Book a Tour/Visit" on Home, 2 "Make an Appointment" on About; Calendly is no longer linked); the "Book a tour today..." heading is removed.
 - **No newsletter** in any footer, so the site has no forms.
 - **Logo:** now links to the homepage everywhere (on the live site the inner-page header logo and every footer logo were not linked).
@@ -57,7 +57,7 @@ Checked in a browser on all four pages from 260px up to 1920px: no sideways scro
 ## Points to decide (flagged against the A2P guideline)
 
 - **Gmail address:** the guideline says a Standard Brand's email must be on your own domain; a Gmail address can be rejected (30971/30881).
-- **No phone number:** GHL's Website Compliance Checklist asks you to confirm the phone number used for the Brand is on the website, and the guideline wants a HELP phone or email. The Terms opt-out clause uses email only.
+- **Phone number:** 305-477-6252 is shown because the checklist requires the Brand's phone. It must be the exact number used to register the Brand; change `PHONE` and `PHONE_TEL` in `facts.json` if not.
 - **Brand vs legal name:** the site brand is "The Perfect Salon Suites" but the legal name is "PERFECT SALON SUITES MIAMI LLC". The guideline requires the DBA to be declared in the Brand and Campaign ("We are doing DBA as ...").
 - **Line 2 of the CP-575 ("KEMYANA YOUNG MBR")** is a person's name line. The guideline says to combine every line above the address for the Brand name; check this with GHL when registering the Brand. The website uses the first line only.
 - **"What Miami's mayor has said about us"** (home): a YouTube video plus CBS 4, NBC News, Telemundo 51 and WPLG logos. Logos work like "as seen on" marks and need permission (rejection risk 30959/30962).
