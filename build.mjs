@@ -71,7 +71,7 @@ for (const [p, file] of Object.entries(PAGES)) {
   // --- no call-to-action buttons, no newsletter ---
   h = drop(p, h, BUTTON, BUTTONS_EXPECTED[p] || 0, 'buttons');
   for (const id of NEWSLETTER) h = drop(p, h, byId(id), 1, `newsletter block ${id}`);
-  // --- no phone number anywhere: header phone + map icons, footer "CALL US", home call-us block, "Call or text" sentence ---
+  // --- old phone blocks removed (header phone + map icons, footer "CALL US", home call-us block, "Call or text" sentence); the business phone is in the footer line instead ---
   h = drop(p, h, ICON_WIDGET, 2, 'header icons', (seg) => /e-fas-(?:phone|map-marker-alt)/.test(seg));
   h = drop(p, h, byId(FOOTER_CALL_US), 1, 'footer phone block');
   if (p === '/') {
@@ -101,7 +101,7 @@ for (const [p, file] of Object.entries(PAGES)) {
   }
   // --- footer: legal name (CP-575), brand relationship and email on every page (the address is in the ADDRESS box above) ---
   h = sub(p, h, /(©|&copy;) 2024 THE PERFECT SALON SUITES\. ALL RIGHTS RESERVED\s*<\/h2>/,
-    `© 2024 ${F.LEGAL_NAME}. ALL RIGHTS RESERVED<span style="display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.5;text-transform:none;overflow-wrap:anywhere">${F.BRAND} is a brand of ${F.LEGAL_NAME} &middot; <a href="mailto:${F.EMAIL}" style="color:inherit">${F.EMAIL}</a></span></h2>`);
+    `© 2024 ${F.LEGAL_NAME}. ALL RIGHTS RESERVED<span style="display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.5;text-transform:none;overflow-wrap:anywhere">${F.BRAND} is a brand of ${F.LEGAL_NAME} &middot; <a href="mailto:${F.EMAIL}" style="color:inherit">${F.EMAIL}</a> &middot; <a href="tel:${F.PHONE_TEL}" style="color:inherit;white-space:nowrap">${F.PHONE}</a></span></h2>`);
 
   if (p === '/terms-and-conditions/') {
     h = sub(p, h, '<div class="page-content">', '<div class="page-content">\n' + fill(read('src/terms-sms.body.html')));
@@ -143,9 +143,10 @@ for (const [p, h] of Object.entries(out)) {
   must(!/The Perfect Salon Suites, LLC/i.test(h), `${p}: old company name still present`);
   must(!/affiliat/i.test(h.replace(CLAUSE, '')), `${p}: "affiliate" wording`);
   must(!/calendly|elementor-widget-button|BOOK A TOUR|MAKE AN APPOINTMENT|SUBSCRIBE TO OUR NEWSLETTER|<form\b/i.test(h), `${p}: call-to-action, newsletter or form remains`);
-  must(!/tel:|477[-. ]?6252|\b305-477|CALL US/i.test(h), `${p}: phone number or phone link remains`);
+  must(!/CALL US/i.test(h), `${p}: old footer "Call us" block remains`);
+  must(h.includes(`href="tel:${F.PHONE_TEL}"`), `${p}: business phone missing from footer`);
   must(!/e-fas-(?:phone|map-marker-alt)/.test(h), `${p}: header phone/map icon remains`);
-  for (const need of ['href="/privacy-policy/"', 'href="/terms-and-conditions/"', 'href="/overrides.css"', F.LEGAL_NAME, ADDR, F.EMAIL, `${F.BRAND} is a brand of ${F.LEGAL_NAME}`])
+  for (const need of ['href="/privacy-policy/"', 'href="/terms-and-conditions/"', 'href="/overrides.css"', F.LEGAL_NAME, ADDR, F.EMAIL, F.PHONE, `${F.BRAND} is a brand of ${F.LEGAL_NAME}`])
     must(h.includes(need), `${p}: missing "${need}"`);
   // the footer shows exactly one address: the CP-575 one
   const ftr = h.slice(h.indexOf('elementor-location-footer'));
