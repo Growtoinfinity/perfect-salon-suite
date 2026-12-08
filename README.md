@@ -51,7 +51,7 @@ Checked in a browser on all four pages from 260px up to 1920px: no sideways scro
 ## Before you submit the Campaign
 
 1. In `facts.json`, `DISCLOSURE_INFO` and `DISCLOSURE_PROMO` are example wording from the A2P guideline. When the chat widget exists, replace them with the widget's exact text (the Terms quote it). Message types and frequency in the Terms (`src/terms-sms.body.html`) must match what GHL generates and what you really send.
-2. Chat widget (later): Trust Center > Campaign registration > Chat Widget Setup > Mixed > website URL `https://perfectsalonsuites.com/` > Copy code. Paste it, unchanged, over `src/_widget.html`, run `node build.mjs`, push. It goes on the **home page only**.
+2. Chat widget: done. The GHL code is in `src/_widget.html` and the build adds it to **every page**. To replace it, paste the new code over that file, run `node build.mjs`, push.
 3. Tick the Website Compliance Checklist only for what is true, then Review Application.
 
 ## Points to decide (flagged against the A2P guideline)
