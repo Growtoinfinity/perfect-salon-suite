@@ -5,7 +5,7 @@ A static website. Nothing to install: only Node.js 18+ is needed to rebuild it.
 ## Hosting on Vercel
 
 1. Import this repo into Vercel. `vercel.json` already sets the build command (`node build.mjs`) and output folder (`dist`); every push to `main` rebuilds the site.
-2. Add `perfectsalonsuites.com` under the project's Domains and point DNS as Vercel instructs.
+2. Domains: `www.perfectsalonsuites.com` is the main address and `perfectsalonsuites.com` redirects (308) to it. DNS at GoDaddy: A `@` → 216.150.1.1 and 216.150.16.1, CNAME `www` → the value Vercel shows.
 3. The site must be served over http(s) (Vercel does this). Opening `dist/index.html` by double-click will not work: pages use root-relative paths and the YouTube embeds need a web address.
 
 Any other static host: run `node build.mjs` and upload the contents of `dist/` (generated, not committed). Local preview: `node serve.mjs dist`, then open http://localhost:4173.
