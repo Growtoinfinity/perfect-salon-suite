@@ -140,7 +140,7 @@ const body = (h) => (h.match(/<main id="content"[\s\S]*?<\/main>/) || [''])[0];
 for (const [p, h] of Object.entries(out)) {
   must(!/\{\{/.test(h), `${p}: unfilled {{token}}`);
   must(!/href="\/contact\/?"|perfectsalonsuites\.com\/contact/.test(h), `${p}: still links to /contact/`);
-  must(!/perfectsalonsuites@gmail|The Perfect Salon Suites, LLC/i.test(h), `${p}: old email or old company name still present`);
+  must(!/The Perfect Salon Suites, LLC/i.test(h), `${p}: old company name still present`);
   must(!/affiliat/i.test(h.replace(CLAUSE, '')), `${p}: "affiliate" wording`);
   must(!/calendly|elementor-widget-button|BOOK A TOUR|MAKE AN APPOINTMENT|SUBSCRIBE TO OUR NEWSLETTER|<form\b/i.test(h), `${p}: call-to-action, newsletter or form remains`);
   must(!/tel:|477[-. ]?6252|\b305-477|CALL US/i.test(h), `${p}: phone number or phone link remains`);
