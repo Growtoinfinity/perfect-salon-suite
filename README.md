@@ -25,7 +25,7 @@ Change a fact in `facts.json`, run `node build.mjs`, commit, push.
 
 - Legal name: **PERFECT SALON SUITES MIAMI LLC**
 - Address: **3399 NW 72ND AVE STE 201, MIAMI, FL 33122**
-- Email: **perfectsalonsuitescpc@gmail.com**
+- Email: **perfectsalonsuites@gmail.com** (owner's choice; the CP-575 does not list an email)
 - The EIN and the person named on line 2 of the letter are not on the website.
 - Footer on every page: one "Address" box with the address above (the only address in the footer), plus a line "The Perfect Salon Suites is a brand of PERFECT SALON SUITES MIAMI LLC" + email.
 
