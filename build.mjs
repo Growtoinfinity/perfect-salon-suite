@@ -77,8 +77,8 @@ for (const [p, file] of Object.entries(PAGES)) {
   if (p === '/') {
     h = drop(p, h, byId(HOME_CTA_ROW), 1, 'home call-to-action row');
     h = sub(p, h, /<p><strong>Call or text 305-477-6252 or fill out our contact us form\.<\/strong><\/p>/, '');
-    h = sub(p, h, '</body>', read('src/_widget.html') + '\n</body>'); // widget lives on the submitted page only (home)
   }
+  h = sub(p, h, '</body>', read('src/_widget.html') + '\n</body>'); // chat widget on every page
   // --- logos: header (inner pages) and footer (all pages) link to the homepage; existing logo links get an accessible name ---
   for (const id of ['c2fa1de', 'ea937aa']) {
     const m = byId(id).exec(h);
@@ -175,4 +175,4 @@ must(!/\bleads?\b/i.test(terms), 'terms: "lead" wording');
 
 if (errs.length) { console.error('CHECK FAILED:\n- ' + errs.join('\n- ')); process.exit(1); }
 console.log(`OK: ${Object.keys(PAGES).length} pages built to dist/, compliance + link checks passed.`);
-if (read('src/_widget.html').includes('GHL-WIDGET-PLACEHOLDER')) console.warn('NOTE: src/_widget.html is still the placeholder; paste the GHL chat widget code when you get it (home page only).');
+if (read('src/_widget.html').includes('GHL-WIDGET-PLACEHOLDER')) console.warn('NOTE: src/_widget.html is still the placeholder; paste the GHL chat widget code when you get it (every page).');
